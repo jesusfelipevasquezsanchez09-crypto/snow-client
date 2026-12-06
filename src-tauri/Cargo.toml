@@ -1,0 +1,73 @@
+[package]
+name = "snow-client"
+version = "1.0.12"
+description = "Snow Client - launcher oficial de SnowMC Network"
+authors = ["SnowMC Network"]
+edition = "2021"
+rust-version = "1.85"
+publish = false
+default-run = "snow-client"
+
+[lib]
+name = "snow_client_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[[bin]]
+name = "snow-client"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
+tauri-plugin-single-instance = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "fs", "io-util", "process", "sync", "time"] }
+# native-tls = SChannel: usa los certificados de Windows (con rustls fallaban las descargas en este PC por el antivirus)
+reqwest = { version = "0.12", default-features = false, features = ["json", "stream", "native-tls", "multipart", "gzip"] }
+futures-util = "0.3"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+png = "0.17"
+sha1 = "0.10"
+sha2 = "0.10"
+hex = "0.4"
+base64 = "0.22"
+aes-gcm = "0.10"
+ed25519-dalek = "2"
+uuid = { version = "1", features = ["v4"] }
+regex = "1"
+url = "2"
+rusty-leveldb = "3"
+winreg = "0.55"
+tauri-winrt-notification = "0.7"
+# misma versión que usa Tauri: para ocultar el WebView al minimizar (deja de dibujar)
+webview2-com = "0.39"
+
+[dependencies.windows]
+version = "0.61"
+features = [
+  "Win32_Foundation",
+  "Win32_Security_Cryptography",
+  "Win32_System_Memory",
+  "Win32_System_SystemInformation",
+  "Win32_System_Threading",
+  "Win32_System_Time",
+  "Win32_System_Diagnostics_ToolHelp",
+  "Win32_UI_WindowsAndMessaging",
+  "Win32_UI_Shell",
+]
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+# sin panic = "abort": un fallo dentro de una tarea no debe cerrar el launcher entero
+strip = true
+
+[profile.dev.package."*"]
+opt-level = 2

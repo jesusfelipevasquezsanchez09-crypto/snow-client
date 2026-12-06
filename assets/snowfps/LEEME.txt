@@ -1,0 +1,11 @@
+Snow FPS Fake +300
+
+El launcher busca un JAR con el nombre exacto:
+snow-fps-fake-MC_VERSION.jar
+
+Ejemplo:
+snow-fps-fake-1.21.1.jar
+
+No se incluye un JAR compilado. El código fuente de referencia está en snow-fps-fake-addon/.
+Cada versión de Minecraft requiere su propia compilación y prueba; no uses el JAR de otra versión.
+El contador solo muestra FPS reales + 300; no aumenta el rendimiento.

@@ -1,0 +1,13 @@
+{
+  "key.snow_cosmetics.open": "Open Snow Menu",
+  "key.categories.snow_cosmetics": "Snow Client",
+  "key.snow_cosmetics.zoom": "Zoom (hold)",
+  "key.snow_cosmetics.freelook": "Freelook (hold)",
+  "key.snow_cosmetics.media_prev": "Media: Previous track",
+  "key.snow_cosmetics.media_play": "Media: Play / pause",
+  "key.snow_cosmetics.media_next": "Media: Next track",
+  "key.snow_cosmetics.media_voldown": "Media: Volume down",
+  "key.snow_cosmetics.media_volup": "Media: Volume up",
+  "key.snow_cosmetics.waypoint": "Waypoint: add / remove",
+  "key.snow_cosmetics.emotes": "Emote wheel"
+}

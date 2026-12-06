@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snow Client - Premium GUI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-dark: rgba(10, 14, 23, 0.82);
+            --panel-bg: rgba(16, 23, 38, 0.75);
+            --card-bg: rgba(255, 255, 255, 0.04);
+            --card-hover: rgba(255, 255, 255, 0.08);
+            --accent-cyan: #00f2fe;
+            --accent-blue: #4facfe;
+            --accent-glow: rgba(0, 242, 254, 0.35);
+            --text-main: #f0f6fc;
+            --text-sub: #8b949e;
+            --border-light: rgba(255, 255, 255, 0.08);
+            --border-glow: rgba(0, 242, 254, 0.4);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #050811;
+            color: var(--text-main);
+        }
+
+        #mc-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, #1a2638 0%, #050811 100%);
+            z-index: 1;
+        }
+
+        #snow-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .gui-wrapper {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .client-menu-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 22px;
+            animation: fadeInScale 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .logo-box {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            filter: drop-shadow(0 0 25px var(--accent-glow));
+            transition: transform 0.3s ease;
+            cursor: pointer;
+        }
+
+        .logo-box:hover {
+            transform: scale(1.04);
+        }
+
+        .logo-svg {
+            width: 140px;
+            height: 150px;
+        }
+
+        .main-buttons-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(10, 15, 26, 0.5);
+            padding: 6px;
+            border-radius: 16px;
+            border: 1px solid var(--border-light);
+            backdrop-filter: blur(16px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .btn-side {
+            width: 52px;
+            height: 52px;
+            border-radius: 12px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-light);
+            color: var(--text-main);
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .btn-side:hover {
+            background: var(--card-hover);
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+            box-shadow: 0 0 15px var(--accent-glow);
+            transform: translateY(-2px);
+        }
+
+        .btn-mods-center {
+            padding: 0 48px;
+            height: 52px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(0, 242, 254, 0.18) 0%, rgba(79, 172, 254, 0.06) 100%);
+            border: 1px solid rgba(0, 242, 254, 0.35);
+            color: #fff;
+            font-weight: 700;
+            font-size: 1.1rem;
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        .btn-mods-center:hover {
+            background: linear-gradient(135deg, rgba(0, 242, 254, 0.35) 0%, rgba(79, 172, 254, 0.2) 100%);
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 25px var(--accent-glow);
+            transform: translateY(-2px) scale(1.02);
+        }
+
+        .sub-buttons-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-sub {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(16, 23, 38, 0.6);
+            border: 1px solid var(--border-light);
+            color: var(--text-sub);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            transition: all 0.2s ease;
+        }
+
+        .btn-sub:hover {
+            color: var(--accent-cyan);
+            border-color: var(--accent-cyan);
+            background: rgba(0, 242, 254, 0.1);
+            box-shadow: 0 0 15px var(--accent-glow);
+            transform: scale(1.1);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(4, 7, 13, 0.78);
+            backdrop-filter: blur(20px);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .mods-panel {
+            width: 920px;
+            max-width: 94vw;
+            height: 620px;
+            max-height: 88vh;
+            background: var(--panel-bg);
+            border: 1px solid var(--border-light);
+            border-radius: 24px;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.6);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transform: scale(0.92);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+        }
+
+        .modal-overlay.active .mods-panel {
+            transform: scale(1);
+        }
+
+        .panel-header {
+            padding: 20px 28px;
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(10, 15, 26, 0.4);
+            gap: 16px;
+        }
+
+        .categories-tabs {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab-btn {
+            padding: 8px 16px;
+            border-radius: 10px;
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-sub);
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn.active, .tab-btn:hover {
+            background: rgba(255, 255, 255, 0.06);
+            color: #fff;
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .tab-btn.active {
+            border-color: rgba(0, 242, 254, 0.4);
+            color: var(--accent-cyan);
+            background: rgba(0, 242, 254, 0.08);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .search-box {
+            position: relative;
+            width: 240px;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-sub);
+            font-size: 0.9rem;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 9px 14px 9px 38px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border-light);
+            border-radius: 10px;
+            color: #fff;
+            outline: none;
+            font-size: 0.88rem;
+            transition: all 0.2s ease;
+        }
+
+        .search-box input:focus {
+            border-color: var(--accent-cyan);
+            background: rgba(255,255,255,0.08);
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        .btn-close {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-light);
+            color: var(--text-sub);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-close:hover {
+            background: #ff4757;
+            color: #fff;
+            border-color: #ff4757;
+        }
+
+        .mods-grid {
+            flex: 1;
+            padding: 24px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 16px;
+            overflow-y: auto;
+        }
+
+        .mods-grid::-webkit-scrollbar {
+            width: 6px;
+        }
+        .mods-grid::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.15);
+            border-radius: 3px;
+        }
+
+        .mod-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-light);
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: all 0.25s ease;
+            position: relative;
+        }
+
+        .mod-card:hover {
+            background: var(--card-hover);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .mod-card.active {
+            border-color: rgba(0, 242, 254, 0.4);
+            background: linear-gradient(145deg, rgba(0, 242, 254, 0.08) 0%, rgba(255,255,255,0.02) 100%);
+        }
+
+        .mod-info-top {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .mod-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            color: var(--accent-cyan);
+            border: 1px solid var(--border-light);
+            flex-shrink: 0;
+        }
+
+        .mod-details h4 {
+            font-size: 0.98rem;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 2px;
+        }
+
+        .mod-details p {
+            font-size: 0.78rem;
+            color: var(--text-sub);
+            line-height: 1.25;
+        }
+
+        .mod-bottom-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(255,255,255,0.15);
+            transition: .3s cubic-bezier(0.16, 1, 0.3, 1);
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .3s cubic-bezier(0.16, 1, 0.3, 1);
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--accent-cyan);
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(20px);
+        }
+
+        .btn-settings-icon {
+            background: none;
+            border: none;
+            color: var(--text-sub);
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: color 0.2s ease, transform 0.2s ease;
+            padding: 4px;
+        }
+
+        .btn-settings-icon:hover {
+            color: var(--accent-cyan);
+            transform: rotate(45deg);
+        }
+
+        .settings-drawer {
+            position: absolute;
+            top: 0;
+            right: -360px;
+            width: 350px;
+            height: 100%;
+            background: rgba(12, 18, 30, 0.96);
+            border-left: 1px solid var(--border-light);
+            box-shadow: -10px 0 30px rgba(0,0,0,0.5);
+            backdrop-filter: blur(20px);
+            z-index: 50;
+            transition: right 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .settings-drawer.open {
+            right: 0;
+        }
+
+        .drawer-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(10, 15, 26, 0.6);
+        }
+
+        .drawer-header h3 {
+            font-size: 1.1rem;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .drawer-content {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .setting-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .setting-item label {
+            font-size: 0.85rem;
+            color: var(--text-sub);
+            font-weight: 600;
+        }
+
+        .setting-control-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .setting-item select, .setting-item input[type="text"] {
+            width: 100%;
+            padding: 9px 12px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            color: #fff;
+            outline: none;
+            font-size: 0.88rem;
+        }
+
+        .setting-item input[type="range"] {
+            width: 100%;
+            accent-color: var(--accent-cyan);
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="mc-bg"></div>
+    <canvas id="snow-canvas"></canvas>
+
+    <div class="gui-wrapper">
+        <div class="client-menu-container">
+            <div class="logo-box">
+                <svg class="logo-svg" viewBox="0 0 200 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="snowGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#ffffff"/>
+                            <stop offset="60%" stop-color="#e0f7fc"/>
+                            <stop offset="100%" stop-color="#b3f0ff"/>
+                        </linearGradient>
+                        <filter id="glow">
+                            <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+                            <feMerge>
+                                <feMergeNode in="coloredBlur"/>
+                                <feMergeNode in="SourceGraphic"/>
+                            </feMerge>
+                        </filter>
+                    </defs>
+                    <g filter="url(#glow)">
+                        <path d="M 125,22 C 85,38 65,72 72,110 C 76,132 94,142 118,148 C 142,154 152,168 144,188 C 134,212 90,210 65,188 C 82,190 100,182 102,168 C 104,152 86,144 68,136 C 45,126 38,100 48,72 C 58,45 88,25 125,22 Z" fill="url(#snowGlow)"/>
+                        <path d="M 152,28 C 120,48 102,85 118,122 C 100,98 106,62 152,28 Z" fill="url(#snowGlow)"/>
+                        <path d="M 148,88 L 152,98 L 162,102 L 152,106 L 148,116 L 144,106 L 134,102 L 144,98 Z" fill="#ffffff"/>
+                        <path d="M 132,118 L 134,124 L 140,126 L 134,128 L 132,134 L 130,128 L 124,126 L 130,124 Z" fill="#ffffff"/>
+                        <path d="M 58,138 L 62,148 L 72,152 L 62,156 L 58,166 L 54,156 L 44,152 L 54,148 Z" fill="#ffffff"/>
+                        <path d="M 78,166 L 80,172 L 86,174 L 80,176 L 78,182 L 76,176 L 70,174 L 76,172 Z" fill="#ffffff"/>
+                    </g>
+                </svg>
+            </div>
+
+            <div class="main-buttons-row">
+                <button class="btn-side" title="Emotes"><i class="fa-solid fa-person-running"></i></button>
+                <button class="btn-mods-center" id="open-mods-btn">
+                    <i class="fa-solid fa-cubes"></i> MODS
+                </button>
+                <button class="btn-side" title="Cosmetics"><i class="fa-solid fa-shirt"></i></button>
+            </div>
+
+            <div class="sub-buttons-row">
+                <button class="btn-sub" title="Ajustes / Settings"><i class="fa-solid fa-gear"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="mods-modal">
+        <div class="mods-panel">
+            <div class="panel-header">
+                <div class="categories-tabs">
+                    <button class="tab-btn active" data-cat="all">Todos</button>
+                    <button class="tab-btn" data-cat="combat">PvP & Combat</button>
+                    <button class="tab-btn" data-cat="hud">HUD & Visuals</button>
+                    <button class="tab-btn" data-cat="tweaks">Game & Tweaks</button>
+                </div>
+                <div class="header-actions">
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="search-input" placeholder="Buscar mod...">
+                    </div>
+                    <button class="btn-close" id="close-mods-btn"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            </div>
+
+            <div class="mods-grid" id="mods-container"></div>
+
+            <div class="settings-drawer" id="settings-drawer">
+                <div class="drawer-header">
+                    <h3 id="drawer-title"><i class="fa-solid fa-sliders"></i> Configuración</h3>
+                    <button class="btn-close" id="close-drawer-btn"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="drawer-content" id="drawer-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const modsData = [
+            { id: "cape-physics", name: "Capa Realista", cat: "tweaks", icon: "fa-flag", desc: "La capa ondea como tela al correr, saltar y caer, igual que en los demás clientes (Wavey Capes).", opts: [{ label: "Estilo", type: "select", options: ["Tela (física)", "Curva suave"], def: "Tela (física)" }, { label: "Fuerza del Viento", type: "range", min: 0, max: 200, def: 100 }, { label: "Ondeo al Correr", type: "toggle", def: true }] },
+            { id: "lyrics", name: "Letras de Canciones", cat: "hud", icon: "fa-music", desc: "La letra sincronizada de la canción que suena en tu PC (Spotify, YouTube, Apple Music…): en pantalla o como hologramas en el mundo.", opts: [{ label: "Modo", type: "select", options: ["Adelante (donde miras)", "Pantalla", "Al lado (derecha)", "Al lado (izquierda)", "En paredes", "En el cielo"], def: "Adelante (donde miras)" }, { label: "Fuente", type: "select", options: ["Snow", "Snow Negrita", "Bebas Neue", "Pacifico", "Retro Píxel", "Rotulador", "Deportiva", "Minecraft"], def: "Snow Negrita" }, { label: "Animación", type: "select", options: ["Deslizar", "Desvanecer", "Máquina de escribir", "Karaoke", "Rebote", "Zoom", "Ola", "Ninguna"], def: "Deslizar" }, { label: "Color", type: "select", options: ["Degradado", "Blanco", "Acento", "Hielo", "Fuego", "Arcoíris", "Oscuro"], def: "Degradado" }, { label: "Brillo", type: "toggle", def: true }, { label: "Notas Musicales", type: "toggle", def: true }, { label: "Posición", type: "select", options: ["Abajo Centro", "Arriba Centro", "Centro"], def: "Abajo Centro" }, { label: "Escala", type: "range", min: 50, max: 200, def: 120 }, { label: "Tamaño en el Mundo", type: "range", min: 50, max: 200, def: 100 }, { label: "Mostrar Línea Siguiente", type: "toggle", def: true }, { label: "Mostrar Título", type: "toggle", def: true }, { label: "Fondo", type: "toggle", def: false }, { label: "Ajuste de Tiempo (ms)", type: "range", min: -3000, max: 3000, def: 0 }] },
+            { id: "toggle-sprint", name: "Toggle Sprint", cat: "tweaks", icon: "fa-person-running", desc: "Mantiene el esprint activo automáticamente.", opts: [{ label: "Texto en Pantalla", type: "toggle", def: true }, { label: "Texto Personalizado", type: "text", def: "[Sprinting (Toggled)]" }, { label: "Color de Texto", type: "select", options: ["Blanco", "Cian", "Verde Neón"], def: "Blanco" }] },
+            { id: "zoom", name: "Zoom", cat: "tweaks", icon: "fa-magnifying-glass-plus", desc: "Acerca la cámara suavemente con una tecla.", opts: [{ label: "Tecla", type: "key", def: 67 }, { label: "Sensibilidad Suave", type: "toggle", def: true }, { label: "Nivel de Zoom", type: "range", min: 2, max: 10, def: 4 }, { label: "Transición Cinemática", type: "toggle", def: true }] },
+            { id: "ping", name: "Ping Display", cat: "hud", icon: "fa-signal", desc: "Muestra la latencia en ms con el servidor.", opts: [{ label: "Formato de Texto", type: "select", options: ["Ping: 45ms", "45ms"], def: "Ping: 45ms" }, { label: "Color Dinámico según Ping", type: "toggle", def: true }] },
+            { id: "saturation", name: "Saturation", cat: "hud", icon: "fa-drumstick-bite", desc: "Muestra el nivel exacto de saturación de comida.", opts: [{ label: "Renderizar en Corazones", type: "toggle", def: true }, { label: "Mostrar Valor Numérico", type: "toggle", def: false }] },
+            { id: "fov-changer", name: "FOV Changer", cat: "tweaks", icon: "fa-eye", desc: "Fija el campo de visión bloqueando el estiramiento.", opts: [{ label: "Efecto de Velocidad (Speed FOV)", type: "toggle", def: false }, { label: "FOV Máximo", type: "range", min: 70, max: 120, def: 90 }] },
+            { id: "freelook", name: "Freelook", cat: "tweaks", icon: "fa-camera-rotate", desc: "Inspección 360° alrededor del personaje.", opts: [{ label: "Tecla", type: "key", def: 342 }, { label: "Invertir Eje X", type: "toggle", def: false }, { label: "Volver a 1ra Persona al Soltar", type: "toggle", def: true }] },
+            { id: "hurt-cam", name: "Hurt Cam", cat: "tweaks", icon: "fa-head-side-virus", desc: "Modifica o quita la sacudida de daño.", opts: [{ label: "Intensidad de Sacudida", type: "range", min: 0, max: 100, def: 0 }, { label: "Efecto Rojo en Pantalla", type: "toggle", def: false }] },
+            { id: "cps-counter", name: "CPS Counter", cat: "hud", icon: "fa-arrow-pointer", desc: "Muestra clicks por segundo en vivo.", opts: [{ label: "Mostrar Clic Izquierdo y Derecho", type: "toggle", def: true }, { label: "Color de Texto", type: "select", options: ["Cian", "Blanco"], def: "Cian" }] },
+            { id: "keystrokes", name: "Keystrokes", cat: "hud", icon: "fa-gamepad", desc: "Renderiza teclas WASD y clicks en pantalla.", opts: [{ label: "Mostrar Barra de Espacio", type: "toggle", def: true }, { label: "Color de Tecla al Presionar", type: "select", options: ["Cian Neón", "Blanco"], def: "Cian Neón" }] },
+            { id: "fullbright", name: "Fullbright", cat: "tweaks", icon: "fa-lightbulb", desc: "Visión nocturna permanente al máximo gamma.", opts: [{ label: "Nivel de Gamma", type: "range", min: 100, max: 1000, def: 500 }] },
+            { id: "armor-status", name: "Armor Status", cat: "hud", icon: "fa-shield-halved", desc: "Durabilidad de piezas de armadura e ítems.", opts: [{ label: "Mostrar Porcentaje", type: "toggle", def: true }, { label: "Orientación", type: "select", options: ["Vertical", "Horizontal"], def: "Vertical" }] },
+            { id: "fps-display", name: "FPS Display", cat: "hud", icon: "fa-gauge-high", desc: "Contador de cuadros por segundo.", opts: [{ label: "Sombra de Texto", type: "toggle", def: true }] },
+            { id: "combo-counter", name: "Combo Counter", cat: "combat", icon: "fa-fire", desc: "Cuenta golpes consecutivos conectados.", opts: [{ label: "Texto Personalizado", type: "text", def: "Hits" }] },
+            { id: "direction-hud", name: "Direction HUD", cat: "hud", icon: "fa-compass", desc: "Brújula superior en pantalla.", opts: [{ label: "Mostrar Grados", type: "toggle", def: true }] },
+            { id: "reach-display", name: "Reach Display", cat: "combat", icon: "fa-ruler", desc: "Distancia en bloques de cada golpe.", opts: [{ label: "Unidad", type: "select", options: ["Bloques (3.00m)", "Sencillo (3.0)"], def: "Bloques (3.00m)" }] },
+            {"id": "coordinates", "name": "Coordinates", "cat": "hud", "icon": "fa-location-dot", "desc": "Muestra tus coordenadas X, Y, Z en pantalla.", "opts": [{"label": "Posición", "type": "select", "options": ["Arriba Izquierda", "Arriba Centro", "Arriba Derecha", "Abajo Izquierda", "Abajo Derecha"], "def": "Arriba Izquierda"}, {"label": "Mostrar Dirección", "type": "toggle", "def": true}, {"label": "Decimales", "type": "toggle", "def": false}, {"label": "Escala", "type": "range", "min": 50, "max": 200, "def": 100}]},
+            {"id": "tab", "name": "Tab (Lista de Jugadores)", "cat": "hud", "icon": "fa-users", "desc": "Fondo, encabezado, altura y tamaño de la lista de jugadores (tecla Tab).", "opts": [{"label": "Opacidad del Fondo", "type": "range", "min": 0, "max": 100, "def": 50}, {"label": "Ocultar Encabezado y Pie", "type": "toggle", "def": false}, {"label": "Altura (%)", "type": "range", "min": 0, "max": 70, "def": 0}, {"label": "Tamaño", "type": "range", "min": 50, "max": 150, "def": 100}]},
+            {"id": "scoreboard", "name": "Scoreboard", "cat": "hud", "icon": "fa-list-ol", "desc": "Configura la tabla lateral del servidor: fondo, números, tamaño y posición, u ocúltala.", "opts": [{"label": "Ocultar Scoreboard", "type": "toggle", "def": false}, {"label": "Opacidad del Fondo", "type": "range", "min": 0, "max": 100, "def": 0}, {"label": "Mostrar Números Rojos", "type": "toggle", "def": false}, {"label": "Escala", "type": "range", "min": 50, "max": 200, "def": 100}, {"label": "Posición Vertical", "type": "range", "min": -50, "max": 50, "def": 0}]},
+            {"id": "hide-effects", "name": "Ocultar Iconos de Efectos", "cat": "hud", "icon": "fa-flask", "desc": "Quita los iconos de pociones y efectos de arriba a la derecha de la pantalla.", "opts": []},
+            {"id": "low-fire", "name": "Low Fire", "cat": "tweaks", "icon": "fa-fire-flame-curved", "desc": "Baja el fuego de la pantalla para ver mejor.", "opts": [{"label": "Altura del Fuego", "type": "range", "min": 0, "max": 100, "def": 40}, {"label": "Opacidad", "type": "range", "min": 0, "max": 100, "def": 70}]},
+            {"id": "toggle-sneak", "name": "Toggle Sneak", "cat": "tweaks", "icon": "fa-person-walking", "desc": "Agacharse sin mantener pulsada la tecla.", "opts": [{"label": "Mostrar Estado en HUD", "type": "toggle", "def": true}, {"label": "Posición", "type": "select", "options": ["Arriba Izquierda", "Arriba Centro", "Arriba Derecha", "Abajo Izquierda", "Abajo Derecha"], "def": "Abajo Izquierda"}]},
+            {"id": "chat-tweaks", "name": "Chat Tweaks", "cat": "tweaks", "icon": "fa-comments", "desc": "Configura el chat: fondo, texto, tamaño, ancho y duración.", "opts": [{"label": "Opacidad del Fondo", "type": "range", "min": 0, "max": 100, "def": 0}, {"label": "Opacidad del Texto", "type": "range", "min": 10, "max": 100, "def": 100}, {"label": "Tamaño", "type": "range", "min": 50, "max": 150, "def": 100}, {"label": "Ancho (%)", "type": "range", "min": 30, "max": 100, "def": 100}, {"label": "Duración (segundos)", "type": "range", "min": 5, "max": 60, "def": 10}, {"label": "Historial Largo", "type": "toggle", "def": true}]},
+            { id: "own-nametag", name: "Own Nametag", cat: "tweaks", icon: "fa-id-badge", desc: "Muestra tu propio nombre sobre la cabeza en tercera persona (F5).", opts: [] },
+            {"id": "pearl-cooldown", "name": "Pearl Cooldown", "cat": "combat", "icon": "fa-circle-notch", "desc": "Tiempo de espera de la perla de ender.", "opts": [{"label": "Posición", "type": "select", "options": ["Abajo Centro", "Centro", "Abajo Derecha"], "def": "Abajo Centro"}, {"label": "Mostrar Barra", "type": "toggle", "def": true}, {"label": "Mostrar Segundos", "type": "toggle", "def": true}]},
+            {"id": "gapple-cooldown", "name": "Gapple Cooldown", "cat": "combat", "icon": "fa-apple-whole", "desc": "Recarga de manzanas doradas y encantadas.", "opts": [{"label": "Posición", "type": "select", "options": ["Abajo Centro", "Centro", "Abajo Derecha"], "def": "Abajo Centro"}, {"label": "Mostrar Barra", "type": "toggle", "def": true}, {"label": "Mostrar Segundos", "type": "toggle", "def": true}]},
+            {"id": "particle-control", "name": "Particle Control", "cat": "tweaks", "icon": "fa-spray-can", "desc": "Reduce o quita partículas para ganar FPS.", "opts": [{"label": "Cantidad (%)", "type": "range", "min": 0, "max": 100, "def": 50}, {"label": "Ocultar Humo", "type": "toggle", "def": true}, {"label": "Ocultar Lluvia", "type": "toggle", "def": false}, {"label": "Ocultar Fuego", "type": "toggle", "def": false}]},
+        ];
+
+        const container = document.getElementById('mods-container');
+
+        function renderMods() {
+            container.innerHTML = '';
+            modsData.forEach(mod => {
+                const card = document.createElement('div');
+                card.className = 'mod-card active';
+                card.setAttribute('data-cat', mod.cat);
+                card.setAttribute('data-name', mod.name.toLowerCase());
+                card.setAttribute('data-id', mod.id);
+
+                card.innerHTML = `
+                    <div class="mod-info-top">
+                        <div class="mod-icon"><i class="fa-solid ${mod.icon}"></i></div>
+                        <div class="mod-details">
+                            <h4>${mod.name}</h4>
+                            <p>${mod.desc}</p>
+                        </div>
+                    </div>
+                    <div class="mod-bottom-bar">
+                        <button class="btn-settings-icon" title="Configurar ${mod.name}" onclick="openDrawer('${mod.id}')">
+                            <i class="fa-solid fa-gear"></i>
+                        </button>
+                        <label class="switch">
+                            <input type="checkbox" checked onchange="toggleCardActive(this)">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        renderMods();
+
+        const canvas = document.getElementById('snow-canvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const flakes = Array.from({ length: 70 }, () => ({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            radius: Math.random() * 2.5 + 0.8,
+            speed: Math.random() * 0.8 + 0.3,
+            wind: Math.random() * 0.4 - 0.2,
+            opacity: Math.random() * 0.5 + 0.3
+        }));
+
+        function drawSnow() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            flakes.forEach(f => {
+                ctx.beginPath();
+                ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
+                ctx.fill();
+
+                f.y += f.speed;
+                f.x += f.wind;
+
+                if (f.y > canvas.height) {
+                    f.y = -5;
+                    f.x = Math.random() * canvas.width;
+                }
+            });
+            requestAnimationFrame(drawSnow);
+        }
+        drawSnow();
+
+        const openBtn = document.getElementById('open-mods-btn');
+        const closeBtn = document.getElementById('close-mods-btn');
+        const modal = document.getElementById('mods-modal');
+        const drawer = document.getElementById('settings-drawer');
+        const closeDrawerBtn = document.getElementById('close-drawer-btn');
+        const drawerTitle = document.getElementById('drawer-title');
+        const drawerContent = document.getElementById('drawer-content');
+
+        openBtn.addEventListener('click', () => modal.classList.add('active'));
+        closeBtn.addEventListener('click', () => {
+            modal.classList.remove('active');
+            drawer.classList.remove('open');
+        });
+
+        closeDrawerBtn.addEventListener('click', () => drawer.classList.remove('open'));
+
+        function toggleCardActive(input) {
+            const card = input.closest('.mod-card');
+            if (input.checked) {
+                card.classList.add('active');
+            } else {
+                card.classList.remove('active');
+            }
+        }
+
+        function openDrawer(modId) {
+            const mod = modsData.find(m => m.id === modId);
+            if (!mod) return;
+
+            drawerTitle.innerHTML = `<i class="fa-solid ${mod.icon}"></i> ${mod.name}`;
+            drawerContent.innerHTML = '';
+
+            mod.opts.forEach(opt => {
+                const item = document.createElement('div');
+                item.className = 'setting-item';
+
+                if (opt.type === 'toggle') {
+                    item.innerHTML = `
+                        <div class="setting-control-row">
+                            <label>${opt.label}</label>
+                            <label class="switch">
+                                <input type="checkbox" ${opt.def ? 'checked' : ''}>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    `;
+                } else if (opt.type === 'select') {
+                    const optionsHtml = opt.options.map(o => `<option value="${o}" ${o === opt.def ? 'selected' : ''}>${o}</option>`).join('');
+                    item.innerHTML = `
+                        <label>${opt.label}</label>
+                        <select>${optionsHtml}</select>
+                    `;
+                } else if (opt.type === 'range') {
+                    item.innerHTML = `
+                        <div class="setting-control-row">
+                            <label>${opt.label}</label>
+                            <span style="font-size: 0.85rem; color: var(--accent-cyan); font-weight: 600;" id="val-${opt.label.replace(/\s+/g, '')}">${opt.def}</span>
+                        </div>
+                        <input type="range" min="${opt.min}" max="${opt.max}" value="${opt.def}" oninput="document.getElementById('val-${opt.label.replace(/\s+/g, '')}').innerText = this.value">
+                    `;
+                } else if (opt.type === 'text') {
+                    item.innerHTML = `
+                        <label>${opt.label}</label>
+                        <input type="text" value="${opt.def}">
+                    `;
+                }
+                drawerContent.appendChild(item);
+            });
+
+            drawer.classList.add('open');
+        }
+
+        const searchInput = document.getElementById('search-input');
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        let currentCat = 'all';
+
+        function filterMods() {
+            const query = searchInput.value.toLowerCase().trim();
+            const cards = document.querySelectorAll('.mod-card');
+
+            cards.forEach(card => {
+                const name = card.getAttribute('data-name');
+                const cat = card.getAttribute('data-cat');
+
+                const matchesSearch = name.includes(query);
+                const matchesCat = (currentCat === 'all' || cat === currentCat);
+
+                if (matchesSearch && matchesCat) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        searchInput.addEventListener('input', filterMods);
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                tabBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentCat = btn.getAttribute('data-cat');
+                filterMods();
+            });
+        });
+    </script>
+</body>
+</html>

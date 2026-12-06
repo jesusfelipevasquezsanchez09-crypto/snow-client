@@ -1,0 +1,3 @@
+Coloca aqui el JAR compilado: snow-menu-anim-1.21.1.jar
+Se genera con snow-menu-anim-addon/compilar.bat (necesita JDK 21 y Gradle 8.x).
+El launcher lo copia a la instancia de Fabric 1.21.1 al pulsar Jugar (si "Animaciones del menu del juego" esta activado).

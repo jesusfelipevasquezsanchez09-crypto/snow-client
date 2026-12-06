@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "snow_menu_anim",
+  "version": "${version}",
+  "name": "Snow Menu Animations",
+  "description": "Animaciones para los menus de Minecraft: entrada escalonada de botones, brillo y barrido al pasar el raton, efecto al pulsar, fundido de pantallas y ambiente animado en el menu principal.",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "cc.snow.menuanim.SnowMenuAnim"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.5",
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

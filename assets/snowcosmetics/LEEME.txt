@@ -1,0 +1,7 @@
+Pon aqui los jar del mod Snow Cosmetics (cosmeticos dentro del juego), uno por grupo de versiones:
+snow-cosmetics-1.20.5.jar, snow-cosmetics-1.21.jar, snow-cosmetics-1.21.2.jar, snow-cosmetics-1.21.5.jar,
+snow-cosmetics-1.21.9.jar, snow-cosmetics-1.21.11.jar
+Se generan con compilar-cosmeticos.bat (en la carpeta del launcher), que los copia aqui solos.
+Al pulsar Jugar con Fabric, el launcher instala el jar que corresponde a la version de Minecraft de la instancia
+(y quita los de otros grupos y el mod de capas antiguo si lo hubiera).
+Minecraft 26.x todavia no esta soportado.

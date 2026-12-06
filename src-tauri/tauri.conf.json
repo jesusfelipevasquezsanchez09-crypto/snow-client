@@ -1,0 +1,31 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Snow Client",
+  "mainBinaryName": "Snow Client",
+  "version": "1.0.12",
+  "identifier": "cc.snow.client",
+  "build": {
+    "frontendDist": "../src"
+  },
+  "app": {
+    "windows": [],
+    "withGlobalTauri": false,
+    "security": {
+      "csp": null,
+      "capabilities": [
+        "main"
+      ]
+    }
+  },
+  "bundle": {
+    "active": false,
+    "icon": [
+      "icons/icon.ico",
+      "icons/icon.png"
+    ],
+    "publisher": "SnowMC Network",
+    "copyright": "SnowMC Network",
+    "shortDescription": "Snow Client",
+    "longDescription": "Launcher oficial de SnowMC Network"
+  }
+}

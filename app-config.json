@@ -1,0 +1,10 @@
+{
+  "repo": "",
+  "branch": "main",
+  "path": "snow-config.json",
+  "shopApi": "supabase",
+  "cosmeticsApi": "https://dybnhpacpmmczuzdnxzc.supabase.co",
+  "supabaseUrl": "https://dybnhpacpmmczuzdnxzc.supabase.co",
+  "supabaseKey": "sb_publishable_9K2CU_HcJrajT9wTmymfHw_ZFFJc6FV",
+  "releases": "santiivlog/snow-client-release"
+}

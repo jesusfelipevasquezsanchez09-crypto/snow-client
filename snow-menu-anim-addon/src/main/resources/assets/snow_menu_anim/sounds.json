@@ -1,0 +1,4 @@
+{
+  "hover": { "sounds": [ { "name": "snow_menu_anim:hover", "volume": 0.4 } ] },
+  "welcome": { "sounds": [ { "name": "snow_menu_anim:welcome", "volume": 0.6 } ] }
+}

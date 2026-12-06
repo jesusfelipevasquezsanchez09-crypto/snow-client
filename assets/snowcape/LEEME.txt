@@ -1,0 +1,3 @@
+Pon aqui los .jar del mod Snow Cape (los genera SnowCapeMod con build-all en su carpeta dist/).
+Deja los nombres tal cual:  snow-cape-1.0.0+mc1.21.11.jar, snow-cape-1.0.0+mc1.20.5-1.21.1.jar, etc.
+Al pulsar Jugar con Fabric, el launcher copia a la instancia el jar que corresponde a su version de Minecraft.

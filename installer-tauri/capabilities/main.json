@@ -1,0 +1,12 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main",
+  "description": "Ventana del instalador: solo sus comandos y su evento.",
+  "windows": ["main"],
+  "permissions": [
+    "core:event:allow-listen",
+    "allow-setup-start",
+    "allow-setup-play",
+    "allow-setup-window"
+  ]
+}

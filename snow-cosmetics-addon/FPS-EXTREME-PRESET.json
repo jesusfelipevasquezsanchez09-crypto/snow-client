@@ -1,0 +1,15 @@
+{
+  "cosmetics": 12,
+  "cloth": 8,
+  "skins3d": 6,
+  "engine": {
+    "on": true,
+    "decor": 10,
+    "mobs": 20,
+    "blocks": 12,
+    "particles": 10,
+    "signs": 8,
+    "labels": 12,
+    "hud": 30
+  }
+}

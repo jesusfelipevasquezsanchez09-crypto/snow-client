@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "snow_cosmetics",
+  "version": "${version}",
+  "name": "Snow Cosmetics",
+  "description": "Dibuja dentro de Minecraft los cosméticos que equipas en Snow Client: capa animada, alas 3D y mascota 3D. Tecla K = menú de cosméticos.",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "cc.snow.cosmetics.SnowCosmetics"
+    ]
+  },
+  "mixins": [
+    "snow_cosmetics.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.5",
+    "minecraft": ">=1.21 <1.21.2",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

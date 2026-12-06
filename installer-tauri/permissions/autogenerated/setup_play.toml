@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-setup-play"
+description = "Enables the setup_play command without any pre-configured scope."
+commands.allow = ["setup_play"]
+
+[[permission]]
+identifier = "deny-setup-play"
+description = "Denies the setup_play command without any pre-configured scope."
+commands.deny = ["setup_play"]
